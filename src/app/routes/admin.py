@@ -1,0 +1,51 @@
+from flask import Blueprint,render_template,request,redirect,url_for,current_app,abort
+from ..security import login_required,roles
+from ..db import get_db
+bp=Blueprint("admin",__name__)
+@bp.get("/admin")
+@login_required
+@roles("admin")
+def dashboard():
+ db=get_db(current_app.config["DATABASE"]);users=[dict(r) for r in db.execute("SELECT id,name,email,role,active FROM users ORDER BY id DESC")];providers=[dict(r) for r in db.execute("SELECT u.id,u.name,u.email,p.business_name,p.service_area,p.approved,p.availability FROM providers p JOIN users u ON u.id=p.user_id")];requests=[dict(r) for r in db.execute("SELECT sr.*,u.name customer FROM service_requests sr JOIN users u ON u.id=sr.user_id ORDER BY sr.id DESC")];cats=[dict(r) for r in db.execute("SELECT * FROM categories ORDER BY name")];db.close();return render_template("admin.html",users=users,providers=providers,requests=requests,categories=cats)
+@bp.post("/admin/users/<int:uid>/active")
+@login_required
+@roles("admin")
+def user_active(uid):
+ db=get_db(current_app.config["DATABASE"]);db.execute("UPDATE users SET active=? WHERE id=? AND role!='admin'",(1 if request.form.get("active")=="1" else 0,uid));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+@bp.post("/admin/providers/<int:uid>/approval")
+@login_required
+@roles("admin")
+def provider_approval(uid):
+ db=get_db(current_app.config["DATABASE"]);db.execute("UPDATE providers SET approved=? WHERE user_id=?",(1 if request.form.get("approved")=="1" else 0,uid));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+@bp.post("/admin/categories")
+@login_required
+@roles("admin")
+def add_category():
+ name=request.form.get("name","").strip()
+ if not name or len(name)>60:abort(400)
+ db=get_db(current_app.config["DATABASE"]);db.execute("INSERT OR IGNORE INTO categories(name) VALUES(?)",(name,));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+@bp.post("/admin/categories/<int:cid>/update")
+@login_required
+@roles("admin")
+def update_category(cid):
+ name=request.form.get("name","").strip()
+ if not name or len(name)>60:abort(400)
+ db=get_db(current_app.config["DATABASE"]);db.execute("UPDATE categories SET name=? WHERE id=?",(name,cid));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+@bp.post("/admin/categories/<int:cid>/active")
+@login_required
+@roles("admin")
+def category_active(cid):
+ db=get_db(current_app.config["DATABASE"]);db.execute("UPDATE categories SET active=? WHERE id=?",(1 if request.form.get("active")=="1" else 0,cid));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+@bp.post("/admin/categories/<int:cid>/delete")
+@login_required
+@roles("admin")
+def delete_category(cid):
+ db=get_db(current_app.config["DATABASE"]);used=db.execute("SELECT 1 FROM provider_categories WHERE category_id=? LIMIT 1",(cid,)).fetchone()
+ if used:db.execute("UPDATE categories SET active=0 WHERE id=?",(cid,))
+ else:db.execute("DELETE FROM categories WHERE id=?",(cid,))
+ db.commit();db.close();return redirect(url_for("admin.dashboard"))
+@bp.post("/admin/requests/<int:rid>/remove")
+@login_required
+@roles("admin")
+def remove_request(rid):
+ db=get_db(current_app.config["DATABASE"]);db.execute("DELETE FROM service_requests WHERE id=?",(rid,));db.commit();db.close();return redirect(url_for("admin.dashboard"))
