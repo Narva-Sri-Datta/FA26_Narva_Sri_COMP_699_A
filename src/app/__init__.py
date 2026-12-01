@@ -1,0 +1,34 @@
+from flask import Flask, render_template
+from config import Config
+from .db import init_db
+from .ml import ProblemClassifier
+from .routes.auth import bp as auth_bp
+from .routes.user import bp as user_bp
+from .routes.requests import bp as requests_bp
+from .routes.provider import bp as provider_bp
+from .routes.admin import bp as admin_bp
+from .routes.reports import bp as reports_bp
+
+def create_app(test_config=None):
+    app=Flask(__name__, template_folder="templates", static_folder="static")
+    app.config.from_object(Config)
+    if test_config: app.config.update(test_config)
+    init_db(app.config["DATABASE"])
+    app.extensions["problem_classifier"]=ProblemClassifier(app.config["TRAINING_DATA"])
+    for bp in (auth_bp,user_bp,requests_bp,provider_bp,admin_bp,reports_bp): app.register_blueprint(bp)
+    @app.context_processor
+    def inject_globals():
+        from .security import current_user
+        return {"current_user":current_user(),"app_name":"Local Service Connect"}
+    @app.get("/")
+    def home():
+        from .db import get_db
+        db=get_db(app.config["DATABASE"])
+        counts={"requests":db.execute("SELECT COUNT(*) FROM service_requests").fetchone()[0],"providers":db.execute("SELECT COUNT(*) FROM providers WHERE approved=1").fetchone()[0],"categories":db.execute("SELECT COUNT(*) FROM categories WHERE active=1").fetchone()[0]}
+        db.close()
+        return render_template("index.html",counts=counts)
+    @app.errorhandler(403)
+    def forbidden(e): return render_template("message.html",title="Access denied",message="You do not have permission to access this page."),403
+    @app.errorhandler(404)
+    def missing(e): return render_template("message.html",title="Not found",message="The requested record was not found."),404
+    return app
