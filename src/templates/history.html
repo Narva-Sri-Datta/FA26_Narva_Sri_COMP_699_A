@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Completed service history</h1>{% for item in items %}<article class="panel"><b>Request #{{ item.id }} · {{ item.final_category }}</b><p>{{ item.description }}</p><p>Rating: {{ item.rating or 'Not rated' }} / 5</p><p>{{ item.comment }}</p></article>{% else %}<p>No completed services yet.</p>{% endfor %}{% endblock %}
