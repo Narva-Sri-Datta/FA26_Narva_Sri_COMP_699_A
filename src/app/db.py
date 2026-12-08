@@ -23,7 +23,11 @@ def get_db(path):
 def init_db(path):
     db=get_db(path)
     db.executescript(SCHEMA)
-    for name in CATEGORIES: db.execute("INSERT OR IGNORE INTO categories(name) VALUES(?)",(name,))
+    db.execute("CREATE TABLE IF NOT EXISTS app_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    if not db.execute("SELECT 1 FROM app_metadata WHERE key='categories_initialized'").fetchone():
+        if not db.execute("SELECT 1 FROM categories LIMIT 1").fetchone():
+            for name in CATEGORIES: db.execute("INSERT INTO categories(name) VALUES(?)",(name,))
+        db.execute("INSERT INTO app_metadata VALUES('categories_initialized','1')")
     db.commit(); db.close()
 def create_user(path,name,email,phone,password,role):
     db=get_db(path)

@@ -1,4 +1,6 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, session, abort
+import secrets
+import hmac
 from config import Config
 from .db import init_db
 from .ml import ProblemClassifier
@@ -16,10 +18,25 @@ def create_app(test_config=None):
     init_db(app.config["DATABASE"])
     app.extensions["problem_classifier"]=ProblemClassifier(app.config["TRAINING_DATA"])
     for bp in (auth_bp,user_bp,requests_bp,provider_bp,admin_bp,reports_bp): app.register_blueprint(bp)
+    @app.before_request
+    def protect_forms():
+        if request.method == "POST" and app.config.get("CSRF_ENABLED", True):
+            token = session.get("csrf_token", "")
+            if not token or not hmac.compare_digest(token, request.form.get("csrf_token", "")):
+                abort(400)
+    @app.after_request
+    def security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "same-origin"
+        return response
+    @app.errorhandler(400)
+    def invalid(e):
+        return render_template("message.html", title="Invalid request", message="Check the submitted information and try again."), 400
     @app.context_processor
     def inject_globals():
         from .security import current_user
-        return {"current_user":current_user(),"app_name":"Local Service Connect"}
+        return {"csrf_token":session.setdefault("csrf_token", secrets.token_hex(32)),"current_user":current_user(),"app_name":"Local Service Connect"}
     @app.get("/")
     def home():
         from .db import get_db
