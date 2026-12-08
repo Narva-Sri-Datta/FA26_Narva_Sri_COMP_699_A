@@ -1,6 +1,8 @@
 from flask import Blueprint,render_template,request,redirect,url_for,current_app,abort
 from ..security import login_required,roles
 from ..db import get_db
+import sqlite3
+from flask import flash
 bp=Blueprint("admin",__name__)
 @bp.get("/admin")
 @login_required
@@ -30,7 +32,15 @@ def add_category():
 def update_category(cid):
  name=request.form.get("name","").strip()
  if not name or len(name)>60:abort(400)
- db=get_db(current_app.config["DATABASE"]);db.execute("UPDATE categories SET name=? WHERE id=?",(name,cid));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+ db=get_db(current_app.config["DATABASE"]);old=db.execute("SELECT name FROM categories WHERE id=?",(cid,)).fetchone()
+ if not old:db.close();abort(404)
+ try:
+  db.execute("UPDATE categories SET name=? WHERE id=?",(name,cid))
+  db.execute("UPDATE service_requests SET final_category=? WHERE final_category=? AND status IN ('Submitted','Rejected')",(name,old[0]))
+  db.commit()
+ except sqlite3.IntegrityError:db.rollback();flash("Category name already exists.","error")
+ finally:db.close()
+ return redirect(url_for("admin.dashboard"))
 @bp.post("/admin/categories/<int:cid>/active")
 @login_required
 @roles("admin")
