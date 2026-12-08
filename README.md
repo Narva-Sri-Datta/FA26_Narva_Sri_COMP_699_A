@@ -1,542 +1,411 @@
 # Local Service Connect
-### Local Service Problem Diagnosis and Matching System
 
-
----
+**Student:** Narva Sri Datta  
+**Course:** COMP 699 – Graduate Professional Seminar, Software Development Track  
+**Semester:** Fall 2026  
+**Last development update:** December 8, 2026  
+**Repository:** [Local Service Connect](https://github.com/Narva-Sri-Datta/FA26_Narva_Sri_COMP_699_A)
 
 ## 1. Project Overview
 
-Local Service Connect is a Python Flask web application that helps people describe household or equipment problems and connect with suitable local service providers.
+Local Service Connect is a web application that helps local users find suitable service providers for household and equipment problems. Users can describe a problem in simple English without knowing which type of service they need. The application uses Natural Language Processing (NLP) and Machine Learning (ML) to suggest a service category.
 
-A user may know that something is wrong but may not know which type of professional to contact. For example, a leaking kitchen sink may need a plumber, while a faulty light may need an electrician. The application accepts a problem description and uses a text-classification model to suggest a service category. The user can review the category and send the request to a suitable provider.
-
-The application includes three user roles:
-
-- **Local user/customer:** registers, submits service requests, reviews the suggested category, sends requests, tracks status, and submits feedback.
-- **Service provider:** registers business details, selects service categories, receives requests, accepts or rejects them, and updates service status.
-- **System administrator:** manages accounts, approves providers, manages service categories, and views service requests.
-
-The Week 3 version connects the main customer, provider, administrator, classification, database, and feedback components. It is an academic prototype and is still being tested and improved.
+Users can review the suggested category, change it if needed, and send a request to a suitable provider. Service providers can manage incoming requests and update their progress. Administrators manage accounts, provider approvals, service categories and system records.
 
 ## 2. Project Objectives
 
-The project aims to:
+- Simplify the process of finding local household services.
+- Predict service categories from natural language problem descriptions.
+- Match customers with approved and available service providers.
+- Support the complete service request process from submission to feedback.
+- Maintain service history and prediction records for future evaluation.
+- Provide separate workspaces for customers, providers and administrators.
 
-- Accept household and equipment problem descriptions through a web interface.
-- Predict a suitable service category from the submitted text.
-- Allow the customer to review or change the suggested category.
-- Store the original predicted category and the customer's final selected category.
-- Match requests with approved providers based on service category and provider information.
-- Allow customers to send requests and track their status.
-- Allow providers to accept, reject, and complete service requests.
-- Allow customers to submit ratings and written feedback after completion.
-- Provide administrator functions for account, provider, category, and request management.
-- Test the application using automated tests and browser-based workflows.
-- Maintain source code, milestone documents, and evidence in GitHub.
+## 3. Main Features
 
-## 3. Current Implementation Status
+### Local Users
 
-### Implemented and demonstrated in Week 3
+- Register, log in, log out and update profile information.
+- Create service requests with problem descriptions, equipment details and service area.
+- Select a category manually or receive an ML-based suggestion.
+- Review and confirm the category before saving the request.
+- View matching providers, availability, categories and ratings.
+- Send requests, track status and cancel eligible requests.
+- Select another provider after rejection.
+- View completed service history and submit ratings and feedback.
 
-- Flask application with a home page and role-based pages.
-- Customer and service-provider registration.
-- Login and logout.
-- Administrator account setup through `seed_admin.py`.
-- Administrator dashboard and provider approval.
-- Provider profile and service information.
-- Service request submission.
-- TF-IDF and Logistic Regression category prediction.
-- Display of predicted and selected categories.
-- Storage of service requests in SQLite.
-- Provider matching and sending a request to a selected provider.
-- Provider request workspace.
-- Provider acceptance and status updates, including **In Progress** and **Completed**.
-- Customer request tracking.
-- Customer rating and written feedback.
-- Automated Week 3 workflow tests.
+### Service Providers
 
-### Current test evidence
+- Register a provider account and manage business information.
+- Select service categories and update availability.
+- Receive requests sent by customers after administrator approval.
+- View problem descriptions and request details.
+- Accept or reject incoming requests.
+- Update service status and enter completion notes.
+- View completed services and customer feedback.
 
-The Week 3 automated test run collected four tests and reported:
+### Administrators
 
-```text
-4 passed in 5.08s
-```
+- Access the administrator workspace using authorized credentials.
+- Activate or deactivate user accounts.
+- Approve or deactivate provider approvals.
+- Add, rename, activate, deactivate and remove service categories.
+- Monitor service requests and remove invalid records manually.
+- View basic reports on users, providers, categories and service requests.
 
-The browser-based test demonstrated one complete Plumbing request:
+### NLP and Machine Learning
 
-1. Customer Rahul Kumar submitted a kitchen sink pipe leakage problem.
-2. The classifier displayed **Plumbing** as the predicted category.
-3. The displayed model score was **0.24**.
-4. The selected category was Plumbing.
-5. The request was sent to Suresh Home Plumbing Services.
-6. The provider accepted the request and updated it to In Progress.
-7. The provider changed the status to Completed.
-8. The customer submitted a 5/5 rating and written feedback.
+- Convert problem descriptions into numerical features using TF-IDF.
+- Predict service categories using Logistic Regression.
+- Display the suggested category and model probability score.
+- Use the confirmed category to find suitable providers.
+- Store the predicted category, final category and score for later evaluation.
 
-The displayed score of 0.24 is the score shown for that prediction. It is **not** the model's overall accuracy.
-
-### Work still requiring testing or development
-
-- Test the classifier with more categories and a wider range of descriptions.
-- Record and evaluate incorrect or uncertain category predictions.
-- Complete browser tests for provider rejection, cancellation, profile updates, availability changes, and category management.
-- Complete negative-input and role-access tests.
-- Review the remaining partial functional requirements.
-- Expand administrator reporting and provider-side service history/feedback views where required by the approved requirements.
-
-A feature should be described as complete only when it is present in the code and has suitable test evidence.
-
-## 4. Technologies Used
+## 4. Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Main programming language |
-| Flask | Web application and route handling |
-| HTML | Page structure and forms |
-| CSS | Page layout and visual styling |
-| SQLite | Application data storage |
-| scikit-learn | Machine-learning classification |
-| TF-IDF | Converts problem text into numerical features |
-| Logistic Regression | Predicts a service category |
-| pytest | Automated testing |
-| Visual Studio Code | Development environment |
-| Git and GitHub | Version control and project submission |
+| Python | Backend programming and machine learning |
+| Flask | Web application, routing and session management |
+| Jinja2 | Dynamic HTML templates |
+| HTML5 and CSS3 | Forms, dashboards and responsive page design |
+| SQLite | Relational database for application records |
+| scikit-learn | Text vectorization and classification |
+| TF-IDF | Convert text into numerical features |
+| Logistic Regression | Service category prediction |
+| Werkzeug | Password hashing and verification |
+| python-dotenv | Local environment configuration |
+| Pytest | Automated application testing |
+| Git and GitHub | Version control and development tracking |
+| VS Code | Development environment |
 
-The current project uses a local SQLite database. A separate database server is not required.
+Flask was selected because it supports a small modular web application without requiring a large framework. SQLite is suitable for the current local application because its records have clear relationships and it does not require a separate database server. TF-IDF and Logistic Regression provide a simple classification baseline that can run on a normal computer without a GPU or paid external API.
 
-## 5. Service Categories
+## 5. System Architecture
 
-The application is configured with these service categories:
+The application follows a modular architecture. Flask route modules handle user actions, the database module manages stored records, and the ML and matching modules handle category prediction and provider selection.
 
-1. Plumbing
-2. Electrical
-3. Appliance Repair
-4. Carpentry
-5. Painting
-6. Cleaning
-7. Other
+```mermaid
+flowchart TD
+    U[Local user / Provider / Administrator] --> UI[HTML and CSS interface]
+    UI --> F[Flask route modules]
+    F --> S[Authentication and authorization]
+    F --> ML[TF-IDF and Logistic Regression]
+    F --> M[Provider matching]
+    F --> DB[SQLite database]
+    M --> DB
+    ML --> F
+    F --> UI
+```
 
-The model's prediction depends on its training data and learned patterns. A category in the application's category list is not automatically guaranteed to be predicted correctly. Additional examples and evaluation are needed to assess the classifier for each category.
-
-## 6. Repository Structure
-
-The current project is organized with the application source inside `src/`. The main structure is:
+## 6. Project Structure
 
 ```text
-Local_Service_Connect/
-│
-├── .venv/                         # Local Python virtual environment (do not commit)
+Local_Service_Connect_Final/
+├── README.md
+├── .gitignore
 ├── docs/
-│   └── step_2/
-│       ├── week_1/
-│       ├── week_2/
-│       └── week_3/
-│           ├── integration_and_progress.pdf
-│           └── screenshots/       # Week 3 browser and test evidence
-│
+│   └── design/
+│       ├── FR_TRACEABILITY.md
+│       ├── MIGRATION_NOTES.md
+│       └── FINAL_IMPROVEMENTS.md
 ├── src/
-│   ├── app.py                     # Flask application and routes
-│   ├── classifier.py              # TF-IDF and Logistic Regression classifier
-│   ├── config.py                  # Application configuration
-│   ├── database.py                # SQLite connection and database functions
-│   ├── schema.sql                 # Database schema
-│   ├── services.py                # Provider matching logic
-│   ├── seed_admin.py              # Administrator account setup
-│   ├── requirements.txt           # Python dependencies
-│   ├── sample_training_data.csv   # Sample classifier training data
-│   ├── instance/                  # Local application database/runtime data
-│   ├── static/                    # CSS and static assets
-│   ├── templates/                 # Flask HTML templates
-│   └── tests/
-│       ├── conftest.py
-│       └── test_week3_workflow.py
-│
-└── README.md
+│   ├── run.py
+│   ├── config.py
+│   ├── seed_admin.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   ├── sample_training_data.csv
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── db.py
+│   │   ├── security.py
+│   │   ├── ml.py
+│   │   ├── matching.py
+│   │   ├── routes/
+│   │   │   ├── auth.py
+│   │   │   ├── user.py
+│   │   │   ├── requests.py
+│   │   │   ├── provider.py
+│   │   │   ├── admin.py
+│   │   │   └── reports.py
+│   │   ├── templates/
+│   │   └── static/css/style.css
+│   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_smoke.py
+│   │   └── test_workflow.py
+│   └── instance/                 # Created at runtime
+├── week2_original/
+└── week3_original/
 ```
 
-This tree describes the current main layout. Keep the actual filenames and folders in the repository synchronized with this README when the project changes.
+The current application runs from `src/`. Earlier source snapshots are retained for reference and are not required to run the current version.
 
-**Database and privacy note:** Do not commit a local database containing real user information, passwords, or other private records. Do not commit the `.venv` directory or secret environment values.
+## 7. Installation and Setup
 
-## 7. System Requirements
+### Prerequisites
 
-- Windows, Linux, or macOS.
-- Python 3.13 or a Python version supported by the packages in `src/requirements.txt`.
-- pip.
-- Visual Studio Code or another Python editor.
-- A current web browser.
-- Git, if cloning or pushing the repository.
+- Python 3.10 or later (3.11 or 3.12 recommended)
+- Git, if cloning the repository
+- A web browser
+- PowerShell or another terminal
 
-SQLite is included with standard Python installations in normal Python distributions.
+### Step 1: Open the project
 
-## 8. Installation and Setup
-
-### 8.1 Clone or open the repository
-
-Clone the GitHub repository using its actual URL:
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Local_Service_Connect
-```
-
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the repository URL. If the project is already on your computer, open the existing `Local_Service_Connect` folder in Visual Studio Code.
-
-### 8.2 Create a virtual environment
-
-Run this from the project root:
+Clone the repository or extract the source ZIP and open the project folder in VS Code.
 
 ```powershell
-python -m venv .venv
+git clone https://github.com/Narva-Sri-Datta/FA26_Narva_Sri_COMP_699_A.git
+cd FA26_Narva_Sri_COMP_699_A
+cd src
 ```
 
-Activate it in Windows PowerShell:
+If using the ZIP, open its project root and run `cd src` instead.
+
+### Step 2: Create a virtual environment
 
 ```powershell
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-The terminal should show `(.venv)` when activation succeeds.
-
-If PowerShell blocks script activation, use the Python environment activation method permitted by your computer's policy, or activate it from Command Prompt:
-
-```cmd
-.venv\Scripts\activate.bat
-```
-
-### 8.3 Install dependencies
-
-The `requirements.txt` file is inside `src`, so change to that folder before installing:
+### Step 3: Install dependencies
 
 ```powershell
-cd .\src
 python -m pip install -r requirements.txt
 ```
 
-If the virtual environment is not active, activate it from the project root first.
+### Step 4: Configure the application
 
-## 9. Configuration and Administrator Setup
-
-The application uses local configuration and SQLite. The administrator setup script requires an environment variable named `ADMIN_PASSWORD`.
-
-From the `src` folder in PowerShell, set a strong password for the current terminal session:
+The application can run locally with its default settings. For a persistent session secret, create a local `.env` file inside `src/` and set `FLASK_SECRET_KEY` to a private random value. Generate one with:
 
 ```powershell
-$env:ADMIN_PASSWORD = "ChooseYourOwnStrongPassword"
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Then run:
-
-```powershell
-python seed_admin.py
-```
-
-The tested setup script reported that the administrator account was created for:
-
-```text
-admin@localservice.test
-```
-
-Use the password that you set in `ADMIN_PASSWORD` when logging in. Do not put the password in this README, source control, screenshots, or a public commit.
-
-The environment variable is available only in the current PowerShell session. If the terminal is closed, set it again before running the setup script.
-
-## 10. Running the Application
-
-From the `src` folder, with the virtual environment activated, run:
-
-```powershell
-python app.py
-```
-
-Open the local address in a browser:
-
-```text
-http://127.0.0.1:5000
-```
-
-To stop the Flask development server, return to the terminal and press `Ctrl+C`.
-
-Run the application from `src` so that relative paths and the project configuration resolve as expected.
-
-## 11. Main Application Workflow
-
-### 11.1 Customer workflow
-
-1. Open the home page.
-2. Register a local user account.
-3. Log in.
-4. Open the new service request form.
-5. Enter a clear description of the household or equipment problem.
-6. Submit the request.
-7. Review the category predicted by the classifier.
-8. Accept the suggested category or select another available category.
-9. Review matching providers.
-10. Send the request to a selected provider.
-11. Track the request from the customer dashboard.
-12. After the request is completed, submit a rating and written feedback.
-
-### 11.2 Service provider workflow
-
-1. Register using the Service Provider account type.
-2. Enter the business name, service area, service description, availability, and service categories requested by the form.
-3. Wait for administrator approval.
-4. Log in after approval.
-5. Open the provider area and review incoming requests.
-6. Accept or reject a request.
-7. For an accepted request, update the status as work progresses.
-8. Mark the request Completed when the service is finished.
-
-### 11.3 Administrator workflow
-
-1. Create or confirm the administrator account using `seed_admin.py`.
-2. Log in with the administrator credentials.
-3. Open the Admin dashboard.
-4. Review pending provider registrations.
-5. Approve or deactivate providers as appropriate.
-6. Review user accounts, categories, and service requests.
-7. Use the available administration controls to manage supported records.
-
-The exact controls available on the dashboard depend on the current implementation.
-
-## 12. Example Problem Submission
-
-The following description was used in the Week 3 browser workflow:
-
-**Input:**
-
-> Water is leaking continuously from the kitchen sink pipe. The area under the sink is becoming wet. I need a plumber to inspect the pipe and repair the leakage.
-
-**Observed application output:**
-
-| Field | Observed value |
+| Environment variable | Purpose / default |
 |---|---|
-| Predicted category | Plumbing |
-| Model score displayed | 0.24 |
-| Selected category | Plumbing |
-| Service area | Garland, Texas |
-| Matched provider | Suresh Home Plumbing Services |
-| Request ID | 1 |
-| Final request status | Completed |
-| Customer rating | 5/5 |
+| `FLASK_SECRET_KEY` | Private session secret; random value generated at startup if omitted |
+| `SERVICE_REQUEST_DB` | Database path; defaults to `src/instance/local_service_connect.db` |
+| `ADMIN_EMAIL` | Administrator email; defaults to `admin@localservice.test` |
+| `ADMIN_PASSWORD` | Password used when creating the administrator; minimum eight characters |
+| `COOKIE_SECURE` | Set to `1` for HTTPS deployment; default `0` for local HTTP |
 
-This example confirms that the tested description passed through the main workflow. It does not establish the overall classification accuracy of the model.
+Do not commit the `.env` file or real credentials. When using an existing database, set its absolute path before running the seed script or application.
 
-## 13. Database Information
+### Step 5: Create an administrator
 
-SQLite stores the application's records. The current database schema includes data for:
+```powershell
+$env:ADMIN_PASSWORD = Read-Host "Choose an administrator password"
+python seed_admin.py
+Remove-Item Env:ADMIN_PASSWORD
+```
 
-- Users and account roles.
-- Service categories.
-- Provider profiles.
-- Provider service categories.
-- Service requests.
-- Customer feedback.
+Default administrator email: `admin@localservice.test`. Use the password entered during setup. If the account already exists, the script does not reset its password.
 
-The service request workflow stores the predicted category and the final selected category. This allows the project to compare the classifier's suggestion with the category retained by the customer.
+### Step 6: Run the application
 
-The database is initialized by the application/database setup code. The actual database file is kept under the application's local runtime/instance area. Do not assume that a displayed request ID alone proves every database field was saved correctly; verify the record when performing database tests.
+```powershell
+python run.py
+```
 
-### Database inspection
+Open **http://127.0.0.1:5000** in your browser. Press `Ctrl+C` in the terminal to stop the application.
 
-For a database check:
+## 8. Database Design
 
-1. Start the application and submit a test request.
-2. Identify the database path configured by the application.
-3. Open the SQLite database using a SQLite viewer or Python's `sqlite3` module.
-4. Inspect the relevant user, provider, service request, and feedback records.
-5. Compare the stored values with the information shown in the browser.
+| Table | Purpose |
+|---|---|
+| `users` | Customer, provider and administrator accounts |
+| `providers` | Business information, approval and availability |
+| `categories` | Service category records |
+| `provider_categories` | Links providers to their service categories |
+| `service_requests` | Descriptions, category predictions, assignments and statuses |
+| `feedback` | Ratings and written feedback for completed requests |
+| `app_metadata` | Tracks initial category setup |
 
-Do not publish a database containing real personal information.
+The application creates missing tables automatically. The current database initialization retains existing tables and records. Back up the existing SQLite database before updating the application and verify the update on a copy first. No existing customer database is included in the final source ZIP.
 
-## 14. Automated Testing
+## 9. NLP/ML Method
 
-The project uses pytest. Run the tests from the `src` folder:
+The training data is stored in `src/sample_training_data.csv`. It contains 30 example descriptions covering six trained categories: Plumbing, Electrical, Appliance Repair, Carpentry, Painting and Cleaning. The database also includes Other as a manual category.
+
+The classifier in `src/app/ml.py` loads the CSV and trains when the Flask application starts. TF-IDF uses single words and two-word combinations, removes English stop words and applies sublinear term frequency. Logistic Regression uses balanced class weights and a maximum of 1,000 iterations.
+
+```text
+Problem description
+    -> TF-IDF vectorization
+    -> Logistic Regression prediction
+    -> Suggested category and probability score
+    -> Customer confirmation or correction
+    -> Provider matching
+    -> Store predicted and final categories
+```
+
+| Example input | Expected category (illustrative) |
+|---|---|
+| Sink pipe is leaking | Plumbing |
+| Lights keep flickering | Electrical |
+| Refrigerator is not cooling | Appliance Repair |
+| Door hinge is broken | Carpentry |
+| Bedroom wall needs painting | Painting |
+| Kitchen cleaning service needed | Cleaning |
+
+These examples are included in the training data and are not independent accuracy tests. The probability score is not a guarantee that the prediction is correct. Newly added or renamed categories require updated training data before the model can predict them directly.
+
+## 10. End-to-End Workflow Demonstration
+
+Use fictional test accounts and the following sample values to demonstrate the application.
+
+1. Register a provider with business name `Pipe Repair`, service area `Nashua`, category `Plumbing` and availability `Available`.
+2. Log in as administrator and approve the provider.
+3. Register and log in as a local customer.
+4. Create a request using description `sink pipe is leaking`, equipment `Kitchen sink` and service area `Nashua`.
+5. Leave the category blank to request a prediction. Review the suggestion and confirm Plumbing.
+6. Select Pipe Repair from the matching providers and send the request.
+7. Log in as the provider, accept the request and update it to In Progress.
+8. Complete the request with notes such as `Replaced leaking pipe`.
+9. Log in as the customer and submit a rating of 5 with feedback `Good work`.
+10. Check the completed service history and administrator reports.
+
+The normal request status flow is:
+
+```text
+Submitted -> Sent to Provider -> Accepted -> In Progress -> Completed
+                  |
+                  +-> Rejected -> Sent to Provider (reassignment)
+```
+
+Eligible requests can also be cancelled before work begins. The current implementation permits completion directly from Accepted when completion notes are supplied.
+
+## 11. Important Application Routes
+
+The application uses server-rendered HTML pages and form submissions rather than a separate public REST API.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | Home page |
+| GET / POST | `/register` | Account registration |
+| GET / POST | `/login` | Login |
+| POST | `/logout` | Logout |
+| GET / POST | `/profile` | Customer profile |
+| GET | `/dashboard` | Customer requests |
+| GET / POST | `/requests/new` | Request creation and confirmation |
+| GET | `/requests/<request_id>` | Request details |
+| POST | `/requests/<request_id>/send/<provider_id>` | Send request |
+| POST | `/requests/<request_id>/cancel` | Cancel request |
+| POST | `/requests/<request_id>/feedback` | Submit feedback |
+| GET / POST | `/providers/profile` | Provider profile |
+| GET | `/provider/requests` | Provider requests |
+| POST | `/provider/requests/<request_id>/decision` | Accept or reject |
+| POST | `/provider/requests/<request_id>/status` | Update service status |
+| GET | `/history` | Customer history |
+| GET | `/provider/history` | Provider history |
+| GET | `/admin` | Administrator management |
+| GET | `/admin/reports` | System reports |
+
+## 12. Functional Requirement Coverage
+
+| Requirements | Functionality | Implementation status |
+|---|---|---|
+| FR-01–FR-03 | Customer accounts and profile | Implemented; verification pending |
+| FR-04–FR-10 | Request creation and category confirmation | Implemented; verification pending |
+| FR-11–FR-18 | Matching, request tracking, history and feedback | Implemented; verification pending |
+| FR-19–FR-23 | Provider accounts, categories and availability | Implemented; verification pending |
+| FR-24–FR-31 | Assigned requests, decisions, completion and history | Implemented; verification pending |
+| FR-32–FR-36 | Administrator access and management | Implemented; verification pending |
+| FR-37 | Invalid, duplicate and inappropriate records | Partial; manual removal available |
+| FR-38 | System reporting | Basic reports implemented |
+| FR-39–FR-42 | Classification, matching and prediction records | Implemented; model evaluation pending |
+
+FR-24 is implemented through requests explicitly sent to a matching provider rather than a public job board. See `docs/design/FR_TRACEABILITY.md` and `docs/design/FINAL_IMPROVEMENTS.md` for more details. Feature implementation does not mean that all 42 requirements have passed acceptance testing.
+
+## 13. Testing
+
+From an activated virtual environment inside `src/`, run:
 
 ```powershell
 python -m pytest -v
 ```
 
-The Week 3 test run collected four tests and reported:
-
-| Test | Purpose | Recorded result |
-|---|---|---|
-| `test_user_submit_predict_store_and_match` | Checks customer request submission, category prediction, database storage, and provider matching. | PASSED |
-| `test_invalid_short_problem_is_rejected` | Checks rejection of a short problem description. | PASSED |
-| `test_provider_accept_and_complete_then_user_feedback` | Checks provider acceptance/completion and customer feedback. | PASSED |
-| `test_admin_approves_provider` | Checks administrator provider approval. | PASSED |
-
-**Recorded Week 3 result:**
-
-```text
-4 passed in 5.08s
-```
-
-This result applies to the test run captured on November 24, 2026. Run the tests again after making code changes and use the new terminal output as the current result.
-
-### Browser-based integration test
-
-The following end-to-end workflow was also demonstrated in the browser:
-
-| Step | Action | Observed result |
-|---|---|---|
-| 1 | Register customer and provider | Accounts created |
-| 2 | Approve provider as administrator | Provider approval updated |
-| 3 | Submit a plumbing problem as customer | Request created |
-| 4 | Review classifier output | Plumbing predicted |
-| 5 | Send request to provider | Request sent |
-| 6 | Open provider workspace | Incoming request displayed |
-| 7 | Update service status | In Progress |
-| 8 | Complete service | Completed |
-| 9 | Submit customer feedback | Confirmation displayed; 5/5 rating shown |
-
-Additional tests are still needed for other categories, invalid inputs, role restrictions, provider rejection, request cancellation, and other administration functions.
-
-## 15. Functional Requirement Status
-
-The following is a high-level summary of the approved functional requirement groups. The detailed requirement-by-requirement tracker is maintained in the Week 3 milestone document.
-
-| Requirement group | Main functions | Current status |
-|---|---|---|
-| FR-01 to FR-18 – Local user | Registration, login, profile, problem submission, category review, provider matching, request tracking, cancellation, feedback | Main request and feedback workflow demonstrated; profile, cancellation, and some history functions need further testing |
-| FR-19 to FR-31 – Service provider | Provider registration/profile, service categories, availability, incoming requests, accept/reject, status updates, completion, service history | Registration, approval-dependent request receipt, acceptance, status update, and completion demonstrated; rejection and some profile/history functions need testing |
-| FR-32 to FR-38 – Administrator | Admin access, user/provider management, provider approval, category management, request monitoring, reports | Admin access and provider approval demonstrated; several management controls need browser testing; full reporting is not implemented |
-| FR-39 to FR-42 – NLP/ML | Process text, predict category, use category in matching, store predicted and final category | Main Plumbing prediction and category-based matching demonstrated; broader model evaluation remains in progress |
-
-### Known requirement work still to review
-
-- **FR-10:** Verify the full category acceptance/change workflow against the approved requirement wording.
-- **FR-12:** Verify that all required provider details, availability, and ratings are displayed.
-- **FR-17 and FR-31:** Verify the full customer and provider service-history views.
-- **FR-37:** Extend testing of invalid, duplicate, and inappropriate records.
-- **FR-38:** A full system reporting view remains to be implemented.
-
-Use the Week 3 `integration_and_progress.pdf` tracker as the detailed status record. Update both documents when requirement status changes.
-
-## 16. Design Changes and Current Limitations
-
-The project continues to use the planned technology stack: Python, Flask, SQLite, HTML/CSS, scikit-learn, TF-IDF, and Logistic Regression.
-
-During Week 3 integration, two issues were corrected:
-
-- A SQLite database-lock issue occurred in the test fixture. The fixture setup was changed so that test users were created before opening the database connection used for provider setup.
-- The administrator category page expected category records with fields such as ID, name, and active status, but the route initially supplied category-name strings. The route/template data was corrected, and the administrator approval test subsequently passed.
-
-Current limitations and work to review:
-
-- The browser evidence demonstrates one complete Plumbing request. Other service categories still need browser tests.
-- The model score shown for the Plumbing example was 0.24. More labeled data and held-out evaluation are needed before judging model performance.
-- Provider rejection, customer cancellation, profile changes, availability changes, and category administration need additional browser testing.
-- Full administrator reports are not yet implemented.
-- Customer and provider service-history and feedback views need further verification.
-- The project is an academic prototype and has not been assessed as a production service.
-
-## 17. Troubleshooting
-
-### `ModuleNotFoundError`
-
-Activate the project virtual environment and install the packages from the `src` folder:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-### `Set ADMIN_PASSWORD before running this script`
-
-Set the environment variable in the current PowerShell terminal and run the script again:
-
-```powershell
-$env:ADMIN_PASSWORD = "ChooseYourOwnStrongPassword"
-python seed_admin.py
-```
-
-### Training data cannot be found
-
-Check that the training data file exists and that the application is being run from the `src` folder. Confirm that the file path used by `classifier.py` matches the actual file location.
-
-### SQLite database is locked
-
-Stop duplicate application or test processes that may be using the same database. Close database viewer connections and rerun the test. Check that test fixtures close connections after use.
-
-### Port 5000 is already in use
-
-Stop the other process using port 5000 or change the Flask development port in the local run configuration.
-
-### A predicted category is unexpected
-
-The model can make incorrect predictions. Record the description and actual result, compare it with the expected category, and include the case in model evaluation. Do not change a recorded result just to make it match the expected category.
-
-## 18. GitHub and Milestone Submission
-
-Before committing, check the files that Git will include:
-
-```powershell
-git status
-```
-
-Add the relevant source code, tests, documentation, and approved evidence:
-
-```powershell
-git add README.md src docs
-git status
-git commit -m "Update Local Service Connect Week 3 integration"
-git push
-```
-
-Check the staged files before committing. Do not add:
-
-- `.venv/`
-- `__pycache__/`
-- `.pytest_cache/`
-- `.env` files or passwords
-- Local databases containing personal information
-- Temporary files or editor caches
-
-A suitable `.gitignore` should include at least:
-
-```gitignore
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.env
-*.db
-instance/
-```
-
-If a non-sensitive database template or required sample database is intentionally part of the project, decide separately whether it should be tracked. Do not commit the live local database with test-user information.
-
-## 19. Next Development Tasks
-
-The next development tasks are:
-
-1. Test the classifier with Electrical, Appliance Repair, Carpentry, Cleaning, Painting, and Other descriptions. Record actual predictions and review incorrect results.
-2. Test invalid inputs and access restrictions, including blank descriptions, duplicate registration, invalid login, and customer access to administrator/provider pages.
-3. Test provider rejection, request cancellation, profile updates, availability changes, and administrator category management.
-4. Review and complete the remaining partial requirements, especially FR-10, FR-12, FR-17, FR-31, FR-37, and FR-38.
-5. Update the requirement tracker, complete final testing and documentation, and prepare the final project submission.
-
-## 20. Project Schedule
-
-The planned final project date is December 8, 2026.
-
-| Milestone | Planned date |
+| Test file | Coverage |
 |---|---|
-| Architecture and design | October 30, 2026 |
-| Technical proof of concept | October 31, 2026 |
-| Core implementation | November 10, 2026 |
-| Component integration | November 16, 2026 |
-| Minimum viable product | November 20, 2026 |
-| Testing and evaluation | November 27, 2026 |
-| Refinement | December 1, 2026 |
-| Documentation | December 4, 2026 |
-| Final system and presentation | December 8, 2026 |
+| `src/tests/conftest.py` | Temporary test database and Flask test client |
+| `src/tests/test_smoke.py` | Home, registration, login and protected administrator page |
+| `src/tests/test_workflow.py` | Registration, approval, request confirmation, rejection, reassignment, completion, feedback, invalid input and CSRF protection |
 
-Dates are project targets and should be updated if the course schedule or development plan changes.
+The current suite defines six tests, including a complete service lifecycle test. Python syntax compilation was reported successful for the December 8 build. Runtime test results and browser verification have not yet been confirmed. The tests use a temporary database rather than the live application database.
 
-## 21. Conclusion
+## 14. Latest Source Code Improvements – December 8, 2026
 
-Local Service Connect now connects the main customer, service provider, administrator, classification, database, and feedback functions in one Flask application. The Week 3 browser test demonstrated a Plumbing request from submission through provider completion and customer feedback. The automated test suite also reported four passing tests.
+| File path | Improvement |
+|---|---|
+| `src/app/__init__.py` | Form security, security headers and invalid-input handling |
+| `src/config.py` | Environment configuration and session secret management |
+| `src/app/db.py` | Preserve category changes across restarts |
+| `src/app/routes/auth.py` | Registration validation and database transactions |
+| `src/app/routes/requests.py` | Category confirmation and rejected request reassignment |
+| `src/app/routes/provider.py` | Provider approval checks, decisions and completion notes |
+| `src/app/matching.py` | Active category filtering and provider category information |
+| `src/app/routes/admin.py` | Category renaming and duplicate-name validation |
+| `src/app/templates/confirm_request.html` | New category confirmation page |
+| `src/app/templates/base.html` | Navigation and secure form fields |
+| `src/app/templates/index.html` | Role-based navigation |
+| `src/app/templates/request_detail.html` | Request management and provider details |
+| `src/app/templates/admin.html` | Category management controls |
+| `src/app/static/css/style.css` | Responsive layout, forms, cards and keyboard focus |
+| `src/seed_admin.py` | Database initialization and administrator setup |
+| `src/tests/test_workflow.py` | Integration and security test cases |
+| `docs/design/FINAL_IMPROVEMENTS.md` | Implementation changes and verification notes |
 
-The next stage is to test more service categories, check negative and access-control cases, finish the remaining requirements, and evaluate the classifier with a larger and more representative dataset. The repository and milestone evidence will be updated as the project moves toward the planned December 8, 2026 completion date.
+## 15. Development Milestones and Documentation
+
+The repository should retain the original assignment submissions alongside the current source code.
+
+| Milestone | Documentation path |
+|---|---|
+| Week 1 – Implementation Foundation | `docs/step_2/week_1/implementation_foundation.pdf` |
+| Week 2 – Core Functionality | `docs/step_2/week_2/core_functionality.pdf` |
+| Week 3 – Integration and Preliminary Evidence | `docs/step_2/week_3/integration_and_progress.pdf` |
+| Step 3 – Weekly Progress | `docs/step_3/progress_report.pdf` |
+| Final implementation changes | `docs/design/FINAL_IMPROVEMENTS.md` |
+
+The milestone PDFs are existing assignment deliverables to preserve in the repository; they are not included in the latest source ZIP.
+
+## 16. Security and Data Protection
+
+The application includes password hashing, session-based authentication, role-based access, CSRF protection, parameterized SQL queries and basic security headers. Administrator approval is required before a provider receives customer requests. These controls support local development but do not establish production security. Use HTTPS, private environment variables and additional security testing before public deployment. Do not upload database files, passwords, API keys or private customer information to GitHub.
+
+## 17. Current Limitations and Remaining Work
+
+- Expand the small training dataset with varied and independently labelled problem descriptions.
+- Evaluate model accuracy, precision, recall, F1-score and confusion matrix using separate test data.
+- Run the automated tests and manually verify all functional requirements.
+- Check responsive layouts and accessibility in actual browsers.
+- Improve record moderation and reporting where needed.
+- Prepare final demonstration evidence, project report and presentation.
+
+## 18. Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `requirements.txt` not found | Run the installation command inside `src/`. |
+| `ModuleNotFoundError` | Activate the virtual environment and install dependencies. |
+| `Set ADMIN_PASSWORD before running this script` | Set the environment variable before running `seed_admin.py`. |
+| No matching providers | Check provider approval, active account, availability, category and service area. |
+| Existing records not visible | Check `SERVICE_REQUEST_DB` and confirm the correct database path. |
+| Invalid request after restart | Refresh the page and log in again if the session secret changed. |
+
+## 19. Research Reference
+
+Schlör, D., Pfister, J., & Hotho, A. (2023). Optimizing medical service request processes through language modeling and semantic search. In *2023 the 7th International Conference on Medical and Health Informatics (ICMHI)*. Association for Computing Machinery. https://doi.org/10.1145/3608298.3608324
+
+This paper supports the idea of converting natural language service requests into structured service information. Local Service Connect applies a related idea to household services using TF-IDF and Logistic Regression rather than the paper's fine-tuned language models and semantic search method.
+
+## 20. Project Author
+
+Narva Sri Datta  
+Graduate Professional Seminar – Software Development Track  
+COMP 699 | Fall 2026
+
+Local Service Connect is an academic software development project.
