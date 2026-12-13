@@ -13,5 +13,7 @@ class ProblemClassifier:
         self.vectorizer=TfidfVectorizer(ngram_range=(1,2),stop_words="english",sublinear_tf=True)
         x=self.vectorizer.fit_transform(texts); self.model=LogisticRegression(max_iter=1000,class_weight="balanced"); self.model.fit(x,labels)
     def predict(self,text):
-        probs=self.model.predict_proba(self.vectorizer.transform([text]))[0]; idx=probs.argmax()
+        features=self.vectorizer.transform([text])
+        if not features.nnz: return "Uncertain",0.0
+        probs=self.model.predict_proba(features)[0]; idx=probs.argmax()
         return self.model.classes_[idx],float(probs[idx])
