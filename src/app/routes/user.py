@@ -9,7 +9,7 @@ def profile():
  u=current_user();db=get_db(current_app.config["DATABASE"])
  if request.method=="POST":
   name=request.form.get("name","").strip();phone=request.form.get("phone","").strip()
-  if not name or not phone:abort(400)
+  if not name or len(name)>120 or not phone or len(phone)>40:db.close();abort(400)
   db.execute("UPDATE users SET name=?,phone=? WHERE id=?",(name,phone,u["id"]));db.commit();db.close();flash("Profile updated.","success");return redirect(url_for("user.profile"))
  db.close();return render_template("profile.html",profile=u)
 @bp.get("/dashboard")

@@ -25,7 +25,9 @@ def provider_approval(uid):
 def add_category():
  name=request.form.get("name","").strip()
  if not name or len(name)>60:abort(400)
- db=get_db(current_app.config["DATABASE"]);db.execute("INSERT OR IGNORE INTO categories(name) VALUES(?)",(name,));db.commit();db.close();return redirect(url_for("admin.dashboard"))
+ db=get_db(current_app.config["DATABASE"]);
+ if db.execute("SELECT 1 FROM categories WHERE lower(name)=lower(?)",(name,)).fetchone():db.close();flash("Category already exists.","error");return redirect(url_for("admin.dashboard"))
+ db.execute("INSERT INTO categories(name) VALUES(?)",(name,));db.commit();db.close();return redirect(url_for("admin.dashboard"))
 @bp.post("/admin/categories/<int:cid>/update")
 @login_required
 @roles("admin")
@@ -34,9 +36,10 @@ def update_category(cid):
  if not name or len(name)>60:abort(400)
  db=get_db(current_app.config["DATABASE"]);old=db.execute("SELECT name FROM categories WHERE id=?",(cid,)).fetchone()
  if not old:db.close();abort(404)
+ if db.execute("SELECT 1 FROM categories WHERE lower(name)=lower(?) AND id!=?",(name,cid)).fetchone():db.close();flash("Category already exists.","error");return redirect(url_for("admin.dashboard"))
  try:
   db.execute("UPDATE categories SET name=? WHERE id=?",(name,cid))
-  db.execute("UPDATE service_requests SET final_category=? WHERE final_category=? AND status IN ('Submitted','Rejected')",(name,old[0]))
+  db.execute("UPDATE service_requests SET final_category=? WHERE final_category=? AND status IN ('Submitted','Rejected','Sent to Provider')",(name,old[0]))
   db.commit()
  except sqlite3.IntegrityError:db.rollback();flash("Category name already exists.","error")
  finally:db.close()
@@ -50,7 +53,7 @@ def category_active(cid):
 @login_required
 @roles("admin")
 def delete_category(cid):
- db=get_db(current_app.config["DATABASE"]);used=db.execute("SELECT 1 FROM provider_categories WHERE category_id=? LIMIT 1",(cid,)).fetchone()
+ db=get_db(current_app.config["DATABASE"]);used=db.execute("SELECT 1 FROM categories c WHERE c.id=? AND (EXISTS(SELECT 1 FROM provider_categories pc WHERE pc.category_id=c.id) OR EXISTS(SELECT 1 FROM service_requests sr WHERE sr.final_category=c.name OR sr.predicted_category=c.name))",(cid,)).fetchone()
  if used:db.execute("UPDATE categories SET active=0 WHERE id=?",(cid,))
  else:db.execute("DELETE FROM categories WHERE id=?",(cid,))
  db.commit();db.close();return redirect(url_for("admin.dashboard"))
